@@ -1,0 +1,361 @@
+{% extends "base.html" %}
+
+{% block title %}Ma trận so sánh cặp tiêu chí{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/ahp.css') }}">
+{% endblock %}
+
+{% block content %}
+<section class="page-wrap">
+  <div class="container">
+
+    <div class="page-head">
+      <div>
+        <h2>Ma trận so sánh cặp tiêu chí</h2>
+        <p class="subtitle">
+          Hệ hỗ trợ ra quyết định lựa chọn kênh mua sắm thời trang online bằng phương pháp AHP.
+          Người dùng đánh giá mức độ quan trọng giữa các tiêu chí để tính trọng số và kiểm tra độ nhất quán của ma trận.
+          Nên giữ <strong>CR ≤ 10%</strong> để ma trận có độ nhất quán tốt.
+        </p>
+      </div>
+
+      <div class="session-info">
+        <div><strong>Phiên:</strong> #{{ phien_id }}</div>
+        {% if eval_session %}
+          <div><strong>Tiêu đề:</strong> {{ eval_session.tieu_de }}</div>
+          <div><strong>Ngày tạo:</strong> {{ eval_session.ngay_tao }}</div>
+        {% endif %}
+      </div>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-wrap">
+          {% for category, message in messages %}
+            <div class="alert alert-{{ category }}">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <form method="POST" action="{{ url_for('save_criteria', phien_id=phien_id) }}" class="box">
+      <div class="topbar">
+        <div class="field">
+          <label for="purpose">Mục đích:</label>
+          <input
+            id="purpose"
+            type="text"
+            value="{{ eval_session.tieu_de if eval_session else '' }}"
+            readonly
+          >
+        </div>
+
+        <div class="cr-box">
+          <div class="cr-label">CR hiện tại</div>
+          <div id="cr-live-value" class="cr-value">--</div>
+        </div>
+      </div>
+
+      <div class="matrix-wrap">
+        <table class="matrix-table">
+          <thead>
+            <tr>
+              <th class="corner">TC</th>
+              {% for c in criteria %}
+                <th title="{{ c.ten_tieu_chi }}">{{ c.ten_tieu_chi }}</th>
+              {% endfor %}
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in criteria %}
+              {% set i = loop.index0 %}
+              <tr>
+                <th title="{{ row.ten_tieu_chi }}">{{ row.ten_tieu_chi }}</th>
+
+                {% for col in criteria %}
+                  {% set j = loop.index0 %}
+
+                  {% if i == j %}
+                    <td>
+                      <div class="cell-diag">1</div>
+                    </td>
+
+                  {% elif i > j %}
+                    <td>
+                      <div class="cell-lower" id="mirror_{{ row.id }}_{{ col.id }}">1</div>
+                    </td>
+
+                  {% else %}
+                    {% set pair_key = row.id|string ~ '_' ~ col.id|string %}
+                    {% set selected_value = (saved_map[pair_key]|string) if saved_map and pair_key in saved_map else '1' %}
+                    <td>
+                      <div class="cell-upper">
+                        <div class="editor">
+                          <select
+                            id="pair_{{ row.id }}_{{ col.id }}"
+                            name="pair_{{ row.id }}_{{ col.id }}"
+                            onchange="applyPairValue('{{ row.id }}','{{ col.id }}')"
+                            title="{{ row.ten_tieu_chi }} so với {{ col.ten_tieu_chi }}"
+                          >
+                            <option value="1" {% if selected_value == '1' or selected_value == '1.0' %}selected{% endif %}>=</option>
+
+                            <option value="2" {% if selected_value == '2' or selected_value == '2.0' %}selected{% endif %}>2</option>
+                            <option value="3" {% if selected_value == '3' or selected_value == '3.0' %}selected{% endif %}>3</option>
+                            <option value="4" {% if selected_value == '4' or selected_value == '4.0' %}selected{% endif %}>4</option>
+                            <option value="5" {% if selected_value == '5' or selected_value == '5.0' %}selected{% endif %}>5</option>
+                            <option value="6" {% if selected_value == '6' or selected_value == '6.0' %}selected{% endif %}>6</option>
+                            <option value="7" {% if selected_value == '7' or selected_value == '7.0' %}selected{% endif %}>7</option>
+                            <option value="8" {% if selected_value == '8' or selected_value == '8.0' %}selected{% endif %}>8</option>
+                            <option value="9" {% if selected_value == '9' or selected_value == '9.0' %}selected{% endif %}>9</option>
+
+                            <option value="0.5" {% if selected_value == '0.5' %}selected{% endif %}>1/2</option>
+                            <option value="0.333333" {% if selected_value == '0.333333' or selected_value == '0.3333333333333333' %}selected{% endif %}>1/3</option>
+                            <option value="0.25" {% if selected_value == '0.25' %}selected{% endif %}>1/4</option>
+                            <option value="0.2" {% if selected_value == '0.2' %}selected{% endif %}>1/5</option>
+                            <option value="0.166667" {% if selected_value == '0.166667' or selected_value == '0.16666666666666666' %}selected{% endif %}>1/6</option>
+                            <option value="0.142857" {% if selected_value == '0.142857' or selected_value == '0.14285714285714285' %}selected{% endif %}>1/7</option>
+                            <option value="0.125" {% if selected_value == '0.125' %}selected{% endif %}>1/8</option>
+                            <option value="0.111111" {% if selected_value == '0.111111' or selected_value == '0.1111111111111111' %}selected{% endif %}>1/9</option>
+                          </select>
+                        </div>
+                      </div>
+                    </td>
+                  {% endif %}
+                {% endfor %}
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="helper">
+        <span class="g">CR ≤ 10%: Tốt</span>
+        <span class="w">10% &lt; CR ≤ 20%: Xem lại</span>
+        <span class="b">CR &gt; 20%: Chưa ổn</span>
+      </div>
+
+      <div class="footer-row">
+        <div class="note">
+          Chỉ nhập ở tam giác trên, tam giác dưới sẽ tự phản chiếu nghịch đảo.
+          Đường chéo chính luôn bằng <strong>1</strong>.
+        </div>
+
+        <div class="action-group">
+          <a href="{{ url_for('index') }}" class="btn btn-light">Quay lại</a>
+          <button type="submit" class="btn btn-primary">Lưu ma trận tiêu chí</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script type="application/json" id="criteria-data">
+{{ criteria | tojson | safe }}
+</script>
+
+<script>
+const criteriaData = JSON.parse(
+  document.getElementById("criteria-data").textContent
+);
+
+const RI = {
+  1: 0,
+  2: 0,
+  3: 0.58,
+  4: 0.90,
+  5: 1.12,
+  6: 1.24,
+  7: 1.32,
+  8: 1.41,
+  9: 1.45,
+  10: 1.49
+};
+
+function formatMirrorValue(value) {
+  if (Math.abs(value - 1) < 1e-9) return "1";
+
+  const rounded = Math.round(value);
+  if (value > 1 && Math.abs(value - rounded) < 1e-9) {
+    return String(rounded);
+  }
+
+  for (let d = 2; d <= 9; d++) {
+    if (Math.abs(value - (1 / d)) < 1e-5) {
+      return `1/${d}`;
+    }
+  }
+
+  return Number(value).toFixed(4);
+}
+
+function getPairValue(aId, bId) {
+  const select = document.getElementById(`pair_${aId}_${bId}`);
+  if (!select) return 1;
+
+  const raw = String(select.value || "1");
+  const num = parseFloat(raw);
+  return isNaN(num) ? 1 : num;
+}
+
+function updateMirror(aId, bId) {
+  const value = getPairValue(aId, bId);
+  const mirrorValue = 1 / value;
+
+  const mirrorEl = document.getElementById(`mirror_${bId}_${aId}`);
+  if (mirrorEl) {
+    mirrorEl.textContent = formatMirrorValue(mirrorValue);
+  }
+}
+
+function applyPairValue(aId, bId) {
+  updateMirror(aId, bId);
+  renderCRLive();
+}
+
+function initMirrors() {
+  for (let i = 0; i < criteriaData.length; i++) {
+    for (let j = i + 1; j < criteriaData.length; j++) {
+      updateMirror(criteriaData[i].id, criteriaData[j].id);
+    }
+  }
+}
+
+function getCurrentMatrix() {
+  const n = criteriaData.length;
+  const A = Array.from({ length: n }, (_, i) =>
+    Array.from({ length: n }, (_, j) => i === j ? 1 : 1)
+  );
+
+  for (let i = 0; i < criteriaData.length; i++) {
+    for (let j = i + 1; j < criteriaData.length; j++) {
+      const a = criteriaData[i];
+      const b = criteriaData[j];
+      const value = getPairValue(a.id, b.id);
+
+      A[i][j] = value;
+      A[j][i] = 1 / value;
+    }
+  }
+
+  return A;
+}
+
+function computeWeightsAndCR(A) {
+  const n = A.length;
+  if (!n) return null;
+
+  const gm = [];
+  for (let i = 0; i < n; i++) {
+    let prod = 1;
+    for (let j = 0; j < n; j++) {
+      prod *= A[i][j];
+    }
+    gm.push(Math.pow(prod, 1 / n));
+  }
+
+  const sum = gm.reduce((a, b) => a + b, 0);
+  const w = gm.map(x => x / sum);
+
+  if (n <= 2) {
+    return { weights: w, cr: 0 };
+  }
+
+  const Aw = [];
+  for (let i = 0; i < n; i++) {
+    let s = 0;
+    for (let j = 0; j < n; j++) {
+      s += A[i][j] * w[j];
+    }
+    Aw.push(s);
+  }
+
+  const lambdaMax = Aw
+    .map((v, i) => v / w[i])
+    .reduce((a, b) => a + b, 0) / n;
+
+  const CI = (lambdaMax - n) / (n - 1);
+  const ri = RI[n] || 0;
+  const cr = ri === 0 ? 0 : CI / ri;
+
+  return { weights: w, cr };
+}
+
+function renderCRLive() {
+  const matrix = getCurrentMatrix();
+  const result = computeWeightsAndCR(matrix);
+  if (!result) return;
+
+  const cr = result.cr;
+  const el = document.getElementById("cr-live-value");
+
+  el.textContent = `${(cr * 100).toFixed(2)}%`;
+  el.className = "cr-value";
+
+  if (cr <= 0.1) {
+    el.classList.add("good");
+  } else if (cr <= 0.2) {
+    el.classList.add("warn");
+  } else {
+    el.classList.add("bad");
+  }
+}
+
+function setSelectValue(select, value) {
+  const candidates = [
+    String(value),
+    Number(value).toFixed(6),
+    Number(value).toFixed(3),
+    Number(value).toFixed(1)
+  ];
+
+  for (const candidate of candidates) {
+    const option = Array.from(select.options).find(opt => opt.value === candidate);
+    if (option) {
+      select.value = candidate;
+      return true;
+    }
+  }
+
+  return false;
+}
+
+function fillDemoMatrix() {
+  const demo = [
+    [1,   2,   3,   2,   5,   6,   4,   9,   9],
+    [1/2, 1,   2,   1/2, 2,   3,   2,   9,   4],
+    [1/3, 1/2, 1,   1/2, 2,   2,   2,   6,   3],
+    [1/2, 2,   2,   1,   3,   4,   3,   9,   6],
+    [1/5, 1/2, 1/2, 1/3, 1,   2,   1/2, 4,   2],
+    [1/6, 1/3, 1/2, 1/4, 1/2, 1,   1/2, 3,   2],
+    [1/4, 1/2, 1/2, 1/3, 2,   2,   1,   5,   2],
+    [1/9, 1/9, 1/6, 1/9, 1/4, 1/3, 1/5, 1,   1/2],
+    [1/9, 1/4, 1/3, 1/6, 1/2, 1/2, 1/2, 2,   1]
+  ];
+
+  for (let i = 0; i < criteriaData.length; i++) {
+    for (let j = i + 1; j < criteriaData.length; j++) {
+      const aId = criteriaData[i].id;
+      const bId = criteriaData[j].id;
+      const select = document.getElementById(`pair_${aId}_${bId}`);
+
+      if (!select) continue;
+
+      const value = demo[i][j];
+      setSelectValue(select, value);
+      updateMirror(aId, bId);
+    }
+  }
+
+  renderCRLive();
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  fillDemoMatrix();
+  initMirrors();
+  renderCRLive();
+});
+</script>
+{% endblock %}

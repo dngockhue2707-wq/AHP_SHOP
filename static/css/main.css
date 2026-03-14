@@ -1,0 +1,32 @@
+:root{ 
+--bg:#f8fafc;
+--card:#ffffff;
+--line:#e2e8f0;
+--text:#0f172a;
+--muted:#64748b;
+--primary:#2563eb;
+--primary-dark:#1d4ed8;
+--header-bg:rgba(255,255,255,.88);
+--muted:#64748b;
+}
+*{
+box-sizing:border-box;
+}
+
+body{
+margin:0;
+font-family:"Times New Roman", Times, serif;
+background:var(--bg);
+color:var(--text);
+}
+
+a{
+text-decoration:none;
+color:inherit;
+}
+
+.container{
+max-width:1180px;
+margin:auto;
+padding:0 16px;
+}

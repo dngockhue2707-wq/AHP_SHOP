@@ -1,0 +1,216 @@
+{% extends "base.html" %}
+
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}">
+
+<section class="hero">
+  <div class="container">
+    <div class="hero-grid">
+      <div>
+        <h1>Xây dựng hệ hỗ trợ ra quyết định lựa chọn kênh mua sắm thời trang online</h1>
+        <p>
+          Hệ thống ứng dụng phương pháp AHP để hỗ trợ người dùng đánh giá mức độ quan trọng
+          của các tiêu chí như giá sản phẩm, phí vận chuyển, chất lượng mô tả, đánh giá khách hàng,
+          tốc độ giao hàng và chính sách đổi trả, từ đó lựa chọn kênh mua sắm phù hợp nhất.
+        </p>
+
+        <div class="hero-actions">
+          <form action="{{ url_for('create_session') }}" method="POST" style="display:inline;">
+            <input type="hidden" name="tieu_de" value="Phiên đánh giá lựa chọn kênh mua sắm thời trang online">
+            <button type="submit" class="btn-primary" style="font-family: 'Times New Roman', serif;">Bắt đầu đánh giá</button>
+          </form>
+
+          <a href="#gioi-thieu" class="btn-secondary">Xem giới thiệu</a>
+        </div>
+      </div>
+
+      <div class="hero-card">
+        <div class="hero-card-title">Thông tin nhanh về hệ thống</div>
+        <div class="metric-list">
+          <div class="metric">
+            <div class="metric-value">9</div>
+            <div class="metric-label">Tiêu chí đánh giá chính</div>
+          </div>
+          <div class="metric">
+            <div class="metric-value">3</div>
+            <div class="metric-label">Kênh mua sắm tham chiếu</div>
+          </div>
+          <div class="metric">
+            <div class="metric-value">AHP</div>
+            <div class="metric-label">Phương pháp ra quyết định đa tiêu chí</div>
+          </div>
+          <div class="metric">
+            <div class="metric-value">CR</div>
+            <div class="metric-label">Kiểm tra độ nhất quán ma trận</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="gioi-thieu">
+  <div class="container">
+    <div class="section-head">
+      <h2 class="section-title">Giới thiệu hệ thống</h2>
+      <p class="section-subtitle">
+        Hệ thống được xây dựng nhằm hỗ trợ người dùng đưa ra quyết định lựa chọn kênh mua sắm thời trang online
+        thông qua việc lượng hóa và so sánh các tiêu chí quan trọng trong quá trình mua sắm.
+      </p>
+    </div>
+
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-icon">🎯</div>
+        <h3 class="card-title">Mục tiêu</h3>
+        <p class="card-desc">
+          Giúp người dùng lựa chọn kênh mua sắm phù hợp với nhu cầu thực tế dựa trên các tiêu chí có thể đo lường và so sánh.
+        </p>
+      </div>
+
+      <div class="card">
+        <div class="card-icon">📊</div>
+        <h3 class="card-title">Phương pháp</h3>
+        <p class="card-desc">
+          Sử dụng phương pháp AHP để xác định trọng số tiêu chí, kiểm tra độ nhất quán CR và hỗ trợ ra quyết định hiệu quả hơn.
+        </p>
+      </div>
+
+      <div class="card">
+        <div class="card-icon">🛍️</div>
+        <h3 class="card-title">Ứng dụng</h3>
+        <p class="card-desc">
+          Phù hợp cho việc đánh giá các nền tảng thương mại điện tử như Shopee, Lazada và TikTok Shop trong lĩnh vực thời trang online.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <h2 class="section-title">Quy trình hoạt động</h2>
+      <p class="section-subtitle">
+        Người dùng chỉ cần nhập mức độ ưu tiên giữa các tiêu chí, hệ thống sẽ tự động phản chiếu ma trận,
+        tính trọng số và hỗ trợ đánh giá nhanh chóng.
+      </p>
+    </div>
+
+    <div class="steps">
+      <div class="step">
+        <div class="step-no">1</div>
+        <div class="step-title">Nhập ma trận tiêu chí</div>
+        <p class="step-desc">
+          Người dùng so sánh cặp giữa các tiêu chí trong tam giác trên của ma trận.
+        </p>
+      </div>
+
+      <div class="step">
+        <div class="step-no">2</div>
+        <div class="step-title">Nhập ma trận phương án</div>
+        <p class="step-desc">
+          Hệ thống tiếp tục cho người dùng so sánh các kênh mua sắm theo từng tiêu chí.
+        </p>
+      </div>
+
+      <div class="step">
+        <div class="step-no">3</div>
+        <div class="step-title">Kiểm tra CR</div>
+        <p class="step-desc">
+          Đánh giá độ nhất quán của ma trận để đảm bảo dữ liệu đầu vào hợp lý.
+        </p>
+      </div>
+
+      <div class="step">
+        <div class="step-no">4</div>
+        <div class="step-title">Hỗ trợ quyết định</div>
+        <p class="step-desc">
+          Kết quả trọng số và xếp hạng giúp người dùng lựa chọn kênh mua sắm phù hợp hơn.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <h2 class="section-title">Các tiêu chí đánh giá</h2>
+      <p class="section-subtitle">
+        Hệ thống sử dụng các tiêu chí phổ biến và thiết thực trong quyết định mua sắm thời trang online.
+      </p>
+    </div>
+
+    <div class="criteria-wrap">
+      <div class="criteria-grid">
+        <div class="criteria-item"><span class="criteria-dot"></span><div class="criteria-text">Giá sản phẩm</div></div>
+        <div class="criteria-item"><span class="criteria-dot"></span><div class="criteria-text">Voucher / khuyến mãi</div></div>
+        <div class="criteria-item"><span class="criteria-dot"></span><div class="criteria-text">Phí vận chuyển</div></div>
+        <div class="criteria-item"><span class="criteria-dot"></span><div class="criteria-text">Chất lượng nhận đúng mô tả</div></div>
+        <div class="criteria-item"><span class="criteria-dot"></span><div class="criteria-text">Độ uy tín người bán / gian hàng</div></div>
+        <div class="criteria-item"><span class="criteria-dot"></span><div class="criteria-text">Đánh giá, review của khách hàng</div></div>
+        <div class="criteria-item"><span class="criteria-dot"></span><div class="criteria-text">Tốc độ giao hàng</div></div>
+        <div class="criteria-item"><span class="criteria-dot"></span><div class="criteria-text">Hỗ trợ khách hàng / xử lý khiếu nại</div></div>
+        <div class="criteria-item"><span class="criteria-dot"></span><div class="criteria-text">Chính sách đổi trả / hoàn tiền</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <h2 class="section-title">Kênh mua sắm tham chiếu</h2>
+      <p class="section-subtitle">
+        Các nền tảng được lựa chọn để tham chiếu trong quá trình đánh giá và mô phỏng quyết định.
+      </p>
+    </div>
+
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-icon">S</div>
+        <h3 class="card-title">Shopee</h3>
+        <p class="card-desc">
+          Nổi bật với số lượng gian hàng lớn, nhiều chương trình ưu đãi và mức giá cạnh tranh.
+        </p>
+      </div>
+
+      <div class="card">
+        <div class="card-icon">L</div>
+        <h3 class="card-title">Lazada</h3>
+        <p class="card-desc">
+          Phù hợp với người dùng quan tâm đến voucher, các chiến dịch giảm giá và tốc độ giao hàng.
+        </p>
+      </div>
+
+      <div class="card">
+        <div class="card-icon">T</div>
+        <h3 class="card-title">TikTok Shop</h3>
+        <p class="card-desc">
+          Tăng trưởng mạnh nhờ nội dung ngắn, livestream bán hàng và trải nghiệm mua sắm mới.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="cta">
+  <div class="container">
+    <div class="cta-box">
+      <div>
+        <h2 class="cta-title">Sẵn sàng bắt đầu đánh giá?</h2>
+        <p class="cta-desc">
+          Truy cập ngay trang ma trận AHP để nhập dữ liệu so sánh cặp tiêu chí và trải nghiệm hệ thống hỗ trợ ra quyết định.
+        </p>
+      </div>
+
+      <form action="{{ url_for('create_session') }}" method="POST" style="display:inline;">
+        <input type="hidden" name="tieu_de" value="Phiên đánh giá lựa chọn kênh mua sắm thời trang online">
+        <button type="submit" class="btn-primary" style="font-family: 'Times New Roman', serif;">Đi đến trang đánh giá</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

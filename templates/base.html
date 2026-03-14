@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>{% block title %}DSS AHP{% endblock %}</title>
+
+<link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/header.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/footer.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/ahp.css') }}">
+
+{% block extra_css %}{% endblock %}
+{% block page_css %}{% endblock %}
+
+</head>
+
+<body>
+
+<!-- ===== HEADER ===== -->
+
+<header class="site-header">
+
+<div class="header-inner">
+
+<a href="/" class="brand">
+
+<div class="brand-badge">AHP</div>
+
+<div class="brand-text">
+
+<div class="brand-title">
+Hệ hỗ trợ ra quyết định AHP
+</div>
+
+<div class="brand-subtitle">
+Lựa chọn kênh mua sắm thời trang online
+</div>
+
+</div>
+</a>
+
+<div class="header-actions">
+
+<div class="header-chip">
+DSS • Online Fashion • AHP
+</div>
+
+<a href="/" class="nav-link">
+Trang chủ
+</a>
+
+<form action="{{ url_for('create_session') }}" method="POST" style="display:inline;">
+     <input type="hidden" name="tieu_de" value="Phiên đánh giá lựa chọn kênh mua sắm thời trang online">
+     <button type="submit" class="nav-btn" style="font-family: 'Times New Roman', serif;">Đánh giá AHP</button>
+</form>
+
+{% if session.get('admin_logged_in') %}
+
+<a href="/admin/pairwise" class="nav-link">
+Quản trị
+</a>
+
+<a href="/logout" class="nav-btn">
+Đăng xuất
+</a>
+
+{% else %}
+
+{% endif %}
+
+</div>
+
+</div>
+
+</header>
+
+
+<!-- ===== PAGE CONTENT ===== -->
+
+<main>
+
+{% block content %}
+
+{% endblock %}
+
+</main>
+
+
+<!-- ===== FOOTER ===== -->
+
+<footer class="site-footer">
+
+<div class="footer-inner">
+
+<div class="footer-card">
+
+<div class="footer-brand">
+
+<div class="footer-brand-badge">AHP</div>
+
+<div>
+
+<div class="footer-title">
+Hệ hỗ trợ ra quyết định lựa chọn kênh mua sắm
+</div>
+
+<div class="footer-desc">
+Ứng dụng phương pháp AHP để đánh giá và so sánh các tiêu chí, hỗ trợ người dùng lựa chọn
+kênh mua sắm thời trang online phù hợp với nhu cầu và mức độ ưu tiên.
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+
+<div class="footer-card">
+
+<div class="footer-title">
+Điều hướng
+</div>
+
+<div class="footer-links">
+
+<a href="/">Trang chủ</a>
+
+<form action="{{ url_for('create_session') }}" method="POST" style="display:inline;">
+  <input type="hidden" name="tieu_de" value="Phiên đánh giá lựa chọn kênh mua sắm thời trang online">
+  <button type="submit" class="footer-link-btn">Trang đánh giá AHP</button>
+</form>
+
+{% if session.get('admin_logged_in') %}
+
+<a href="/admin/pairwise">Quản trị hệ thống</a>
+
+<a href="/logout">Đăng xuất</a>
+
+{% else %}
+
+<a href="/login">Đăng nhập quản trị</a>
+
+{% endif %}
+
+</div>
+
+</div>
+
+
+<div class="footer-card">
+
+<div class="footer-title">
+Kênh mua sắm
+</div>
+
+<div class="channel-list">
+
+<a class="channel-link" href="https://shopee.vn/" target="_blank">
+
+<div class="channel-item">
+
+<img src="{{ url_for('static', filename='img/shopee.png') }}" class="channel-img">
+
+<div class="channel-text">
+
+<div class="channel-name">Shopee</div>
+<div class="channel-sub">Giá tốt • nhiều shop</div>
+
+</div>
+
+</div>
+
+</a>
+
+
+<a class="channel-link" href="https://www.lazada.vn/" target="_blank">
+
+<div class="channel-item">
+
+<img src="{{ url_for('static', filename='img/lazada.png') }}" class="channel-img">
+
+<div class="channel-text">
+
+<div class="channel-name">Lazada</div>
+<div class="channel-sub">Voucher • giao nhanh</div>
+
+</div>
+
+</div>
+
+</a>
+
+
+<a class="channel-link" href="https://www.tiktok.com/" target="_blank">
+
+<div class="channel-item">
+
+<img src="{{ url_for('static', filename='img/tiktok.png') }}" class="channel-img">
+
+<div class="channel-text">
+
+<div class="channel-name">TikTok Shop</div>
+<div class="channel-sub">Uy tín • trải nghiệm tốt</div>
+
+</div>
+
+</div>
+
+</a>
+
+</div>
+
+</div>
+
+</div>
+
+
+<div class="footer-bottom">
+
+<div class="footer-copy">
+© 2026 DSS AHP · Nhóm 2
+</div>
+
+</div>
+
+</footer>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

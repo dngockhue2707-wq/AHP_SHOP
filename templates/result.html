@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+
+{% block title %}Kết quả AHP{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/ahp.css') }}">
+{% endblock %}
+
+{% block content %}
+<section class="page-wrap">
+  <div class="container">
+
+    <div class="page-head">
+      <div>
+        <h2>Kết quả phân tích AHP</h2>
+        <p class="subtitle">
+          Hệ thống đã tính trọng số tiêu chí, tổng hợp điểm các phương án và xếp hạng kênh mua sắm phù hợp nhất
+          dựa trên ma trận so sánh cặp mà bạn đã nhập.
+        </p>
+      </div>
+
+      <div class="session-info">
+        <div><strong>Phiên:</strong> #{{ phien_id }}</div>
+          {% if eval_session %}
+            <div><strong>Tiêu đề:</strong> {{ eval_session.tieu_de }}</div>
+            <div><strong>Ngày tạo:</strong> {{ eval_session.ngay_tao }}</div>
+          {% endif %}
+      </div>
+    </div>
+
+    <div class="result-grid">
+      <div class="box">
+        <div class="section-head">
+          <h3>Độ nhất quán ma trận tiêu chí</h3>
+        </div>
+
+        <div class="consistency-grid">
+          <div class="stat-card">
+            <div class="stat-label">λ max</div>
+            <div class="stat-value">{{ lambda_max | round(6) }}</div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-label">CI</div>
+            <div class="stat-value">{{ ci | round(6) }}</div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-label">CR</div>
+            <div class="stat-value {% if valid %}good{% else %}bad{% endif %}">
+              {{ (cr * 100) | round(2) }}%
+            </div>
+          </div>
+        </div>
+
+        <div class="consistency-note {% if valid %}good-note{% else %}bad-note{% endif %}">
+          {% if valid %}
+            Ma trận tiêu chí đạt độ nhất quán tốt vì <strong>CR ≤ 10%</strong>.
+          {% else %}
+            Ma trận tiêu chí chưa tốt vì <strong>CR > 10%</strong>. Bạn nên xem lại mức độ so sánh cặp.
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="box">
+        <div class="section-head">
+          <h3>Trọng số các tiêu chí</h3>
+        </div>
+
+        <div class="weight-list">
+          {% for item in criteria_weights %}
+            <div class="weight-row">
+              <div class="weight-name">
+                {{ item.ma_tieu_chi }} - {{ item.ten_tieu_chi }}
+              </div>
+              <div class="weight-bar-wrap">
+                <div class="channel-bar" style="--w: {{ (item.trong_so * 100) | round(2) }}%"></div>
+              </div>
+              <div class="weight-value">{{ (item.trong_so * 100) | round(2) }}%</div>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <div class="box mt-24">
+      <div class="section-head">
+        <h3>Xếp hạng các kênh mua sắm</h3>
+      </div>
+
+      <div class="ranking-list">
+        {% for item in ranking %}
+          <div class="rank-card {% if loop.first %}top-rank{% endif %}">
+            <div class="rank-left">
+              <div class="rank-index">#{{ loop.index }}</div>
+              <div>
+                <div class="rank-name">{{ item.ten_kenh }}</div>
+                <div class="rank-sub">Điểm tổng hợp theo AHP</div>
+              </div>
+            </div>
+
+            <div class="rank-right">
+              <div class="rank-score">{{ (item.diem * 100) | round(2) }}%</div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+
+      {% if ranking and ranking|length > 0 %}
+        <div class="best-result">
+          Kênh được đề xuất là <strong>{{ ranking[0].ten_kenh }}</strong>
+          với điểm tổng hợp <strong>{{ (ranking[0].diem * 100) | round(2) }}%</strong>.
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="box mt-24">
+      <div class="section-head">
+        <h3>Trọng số phương án theo từng tiêu chí</h3>
+      </div>
+
+      <div class="detail-list">
+        {% for criterion in detail_by_criteria %}
+          <div class="detail-card">
+            <div class="detail-head">
+              <div>
+                <h4>{{ criterion.ten_tieu_chi }}</h4>
+                <p>CR: <strong>{{ (criterion.cr * 100) | round(2) }}%</strong></p>
+              </div>
+            </div>
+
+            <div class="channel-weights">
+              {% for ch in criterion.channels %}
+                <div class="channel-row">
+                  <div class="channel-name">{{ ch.ten_kenh }}</div>
+                  <div class="channel-bar-wrap">
+                    <div class="channel-bar" style="--w: {{ (ch.trong_so * 100) | round(2) }}%"></div>
+                  </div>
+                  <div class="channel-value">{{ (ch.trong_so * 100) | round(2) }}%</div>
+                </div>
+              {% endfor %}
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="footer-row mt-24">
+      <div class="note">
+        Kết quả được tổng hợp từ trọng số tiêu chí và trọng số các phương án theo từng tiêu chí bằng phương pháp AHP.
+      </div>
+
+      <div class="action-group">
+        <a href="{{ url_for('input_alternatives', phien_id=phien_id) }}" class="btn btn-light">Quay lại chỉnh phương án</a>
+        <a href="{{ url_for('view_result', phien_id=phien_id) }}" class="btn btn-light">Xem kết quả đã lưu</a>
+        <a href="{{ url_for('index') }}" class="btn btn-primary">Về trang chủ</a>
+      </div>
+    </div>
+
+  </div>
+</section>
+{% endblock %}
